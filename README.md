@@ -1,8 +1,12 @@
-# SEPMS 2.0 — Cloud Edition
+# SEPMS 2.0.1 — Cloud Edition
 
 A cloud migration of the Secure Examination Paper Management System (SEPMS), originally developed as a UNITEN cyber security degree FYP using PHP, MySQL and XAMPP. The original logo and four-role workflow are retained. The PHP application has been ported to vanilla JavaScript, Vercel Node.js functions, Supabase Auth, PostgreSQL, and private Supabase Storage. No old database rows, test passwords, PHP configuration, encrypted files, or Git history are included.
 
-**Status:** deployment candidate for a fictional-data portfolio demonstration, not an independently audited institutional system. Six automated tests pass locally; the live SQL migration, Supabase authentication and storage, and full four-account workflow must still be tested on your own deployment.
+**Status:** deployment candidate for a fictional-data portfolio demonstration, not an independently audited institutional system. Seven automated tests pass locally; the live SQL migration, Supabase authentication and storage, and full four-account workflow must still be tested on your own deployment.
+
+## V2.0.1 performance update
+
+Parallel dashboard and paper-detail reads, processing labels and duplicate-action protection, immediate account status updates only after successful server writes followed by reconciliation, and Vercel Functions configured for Singapore (`sin1`). Existing deployments need only a source update and redeployment; do not rerun SQL or change environment variables. Live response times still need to be measured.
 
 ## 1. Create a new Supabase project
 

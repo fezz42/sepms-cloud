@@ -51,16 +51,20 @@ export default async function handler(req,res){
   }
   const {u}=await current(c,req);
   if(req.method==='GET'&&op==='dashboard'){
-   const papers=await rows(c,'papers',`${scope(u)}&order=updated_at.desc&limit=500`);
-   const subjects=u.role==='Admin'?await rows(c,'subjects','order=subject_code&limit=500'):u.role==='Lecturer'?await rows(c,'subjects',`college=eq.${u.college}&status=eq.active&order=subject_code&limit=500`):[];
-   const users=u.role==='Admin'?await rows(c,'users','order=created_at.desc&limit=500'):[];
-   const logs=u.role==='Admin'?await rows(c,'action_logs','order=created_at.desc&limit=250'):[];
+   const [papers,subjects,users,logs]=await Promise.all([
+    rows(c,'papers',`${scope(u)}&order=updated_at.desc&limit=500`),
+    u.role==='Admin'?rows(c,'subjects','order=subject_code&limit=500'):u.role==='Lecturer'?rows(c,'subjects',`college=eq.${u.college}&status=eq.active&order=subject_code&limit=500`):[],
+    u.role==='Admin'?rows(c,'users','order=created_at.desc&limit=500'):[],
+    u.role==='Admin'?rows(c,'action_logs','order=created_at.desc&limit=250'):[]
+   ]);
    return res.json({user:u,papers,subjects,users,logs});
   }
   if(req.method==='GET'&&op==='detail'){
    let p=await paper(c,req.query.id);if(!p||!canRead(u,p))throw fail('Paper unavailable.',404);
-   const actions=await rows(c,'paper_actions',`paper_id=eq.${p.id}&order=id.asc&limit=1000`);
-   const files=await rows(c,'paper_files',`paper_id=eq.${p.id}&select=version,original_name,file_size,uploaded_at&order=version.desc`);
+   const [actions,files]=await Promise.all([
+    rows(c,'paper_actions',`paper_id=eq.${p.id}&order=id.asc&limit=1000`),
+    rows(c,'paper_files',`paper_id=eq.${p.id}&select=version,original_name,file_size,uploaded_at&order=version.desc`)
+   ]);
    return res.json({paper:p,actions,files});
   }
   if(req.method!=='POST')throw fail('Unknown request.',404);
